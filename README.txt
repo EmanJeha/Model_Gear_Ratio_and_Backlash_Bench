@@ -1,32 +1,34 @@
-GEAR RATIO AND BACKLASH BENCH - SETUP (MIS Science + Math + ICT, Project 07)
+GEAR RATIO AND BACKLASH BENCH - MIS Project 07 (Science + Math + ICT) - one-link version
 
-Files: index.html, gear_logger.ino, sample_run1.csv, sample_run2.csv
-Website: upload index.html and the two sample CSV files, side by side (no folders).
-1. Create a GitHub repository, e.g. GearBench, and upload the files.
-2. Settings > Pages > Deploy from a branch > main > / (root) > Save.
-3. Open https://emanjeha.github.io/GearBench/ in Chrome or Edge on a laptop.
+Files (upload ALL of them side by side to one GitHub repository, no folders), e.g. repository GearBench:
+  index.html          the website (Install + Connect + Demo mode + analysis)
+  gear_program.hex    the program the website installs (it is also inside index.html)
+  gear_logger.ino     the same logger for the Arduino IDE (optional)
+  sample_run1.csv     sample run 1 (12 / 36 teeth, 2400 counts per turn)
+  sample_run2.csv     sample run 2
+  wiring.jpg          wiring diagram
+Settings > Pages > Deploy from a branch > main > / (root) > Save.
+Open https://emanjeha.github.io/GearBench/ in Chrome or Edge on a laptop.
 
-Arduino wiring (two quadrature rotary encoders, e.g. KY-040 or an optical encoder):
-   Input-shaft encoder:   A (CLK) -> D2   B (DT) -> D3   + -> 5V   GND -> GND
-   Output-shaft encoder:  A (CLK) -> D4   B (DT) -> D5   + -> 5V   GND -> GND
-Open gear_logger.ino in the Arduino IDE, choose Arduino Uno and the port, Upload. No library is needed.
-Close the Serial Monitor before using the page. Fix each encoder shaft firmly to its gear axle
-(tight tube or hot glue) so it does not slip.
+1. Install: plug in the Arduino Uno and press "Install on Arduino" - no Arduino IDE (once per Arduino).
+   It connects by itself; next time press Connect. Turn a gear: the counts change in the badge.
+2. Type the tooth counts and the mesh (two gears touching = opposite directions).
+3. Calibrate the counts per turn: press Calibrate, turn the INPUT exactly 5 turns, press again
+   (KY-040 about 80 counts per turn; a 600 P/R optical encoder 2400).
+4. Record: turn the crank slowly and steadily, pause, reverse - at least 5 times - then Stop.
+   The page finds stable intervals (speed ratio) and measures the backlash at every reversal.
+5. Save several runs with labels (e.g. "aligned", "shafts 1 mm apart") and compare them.
 
-How to use: Connect. Type the tooth counts and choose the mesh type (two gears touching = opposite
-directions). Calibrate the counts per turn: press Calibrate, turn the INPUT crank exactly 5 turns
-using your tooth mark, press again (KY-040 gives about 80 counts per turn; an optical 600 P/R encoder
-gives 2400). Press Record and turn the crank slowly and steadily, pause, reverse, and repeat at least
-5 times; press Stop. The page finds stable intervals (steady turning) and computes the signed speed
-ratio for each; intervals with almost no movement are listed separately. At every reversal it
-measures how far the input turns before the output starts to move again: that is the backlash.
-Save several runs; label them (e.g. "aligned", "shafts 1 mm further apart") to compare.
+No hardware? "Demo mode" simulates a 12:36 gear pair with adjustable backlash and two 2400-count
+encoders (runs are labelled demo). "Sample run 1 / 2" load the sample files.
+
+Wiring (see wiring.jpg)
+  Input-shaft encoder:   CLK (A) -> D2   DT (B) -> D3   + -> 5V   GND -> GND
+  Output-shaft encoder:  CLK (A) -> D4   DT (B) -> D5   + -> 5V   GND -> GND
+  Use the breadboard rails so both encoders share 5V and GND. Fix each encoder shaft firmly to its
+  gear axle (tight tube or hot glue) so it does not slip.
 
 Resolution: the backlash can only be measured to about one encoder step (360 / counts per turn).
-With KY-040 encoders that is 4.5 degrees - use an optical encoder or a large output gear for
-better readings.
-
-No hardware yet? Press Sample run 1 or 2 (12-tooth input, 36-tooth output, 2400 counts per turn).
-
-Scientific note: this bench measures kinematics and backlash. Changing shaft alignment can alter the
-backlash reading.
+KY-040 = 4.5 degrees - use optical encoders or a large output gear for better readings.
+Install works with the Arduino Uno R3 / Nano (ATmega328P); other boards: gear_logger.ino in the IDE.
+Scientific note: this bench measures kinematics and backlash, not forces.

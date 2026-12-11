@@ -1,82 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gear Ratio and Backlash Bench · MIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <style>
+  :root { --navy: #1E1B4B; --violet: #6D4AE8; --teal: #0FA3B1; --green: #22B35E; --red: #E5484D; --orange: #F28C28; --muted: #5A6077; --line: #E5E3F3; --soft: #F5F4FC; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; background: #EEF3F9; color: #1E2A3A; }
-  header { background: #16325C; color: #fff; padding: 14px 24px; border-bottom: 5px solid #F28C28; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 26px; } header span { opacity: .85; }
-  main { display: grid; grid-template-columns: minmax(320px, 1fr) 440px; gap: 20px; padding: 20px; }
-  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
-  .card { background: #fff; border-radius: 16px; padding: 16px 18px; border: 2px solid #D5DEEA; margin-bottom: 14px; }
-  h2 { margin: 0 0 10px; font-size: 19px; color: #16325C; }
-  h3 { margin: 12px 0 6px; font-size: 16px; color: #16325C; }
-  .stage { position: relative; background: #0E1A2C; border-radius: 16px; overflow: hidden; }
-  #view { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
-  .stage .hint { position: absolute; inset: 0; display: grid; place-items: center; color: #9fb3cc; text-align: center; padding: 30px; pointer-events: none; }
-  button, .filebtn { font: inherit; font-weight: 700; padding: 9px 14px; border: 0; border-radius: 999px; background: #0FA3B1; color: #fff; cursor: pointer; display: inline-block; }
-  button.sec, .filebtn.sec { background: #fff; color: #16325C; border: 2px solid #16325C; }
-  button.org { background: #F28C28; } button.red { background: #E5484D; } button.on { outline: 3px solid #16325C; outline-offset: 2px; }
-  button.sm { padding: 5px 10px; font-size: 13px; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  input[type=file] { display: none; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  .step { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 2px solid #f0f3f8; }
+  body { margin: 0; font-family: Inter, Arial, sans-serif; color: #1D1B36; background: #EFEEF8; }
+  header { background: linear-gradient(110deg, #1E1B4B, #3B2A8C); color: #fff; padding: 16px 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border-bottom: 5px solid var(--orange); }
+  header h1 { margin: 0; font-size: 28px; } header span { opacity: .88; font-size: 15px; }
+  main { max-width: 1340px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(30, 27, 75, .07); border: 1px solid var(--line); }
+  h2 { margin: 0 0 12px; font-size: 21px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  button, .filebtn { font: 700 15px Inter, Arial; border: 0; border-radius: 12px; padding: 10px 16px; cursor: pointer; background: var(--violet); color: #fff; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  button:hover, .filebtn:hover { filter: brightness(1.07); } button:disabled { opacity: .45; cursor: default; }
+  .sec { background: #fff; color: var(--navy); border: 2px solid var(--navy); } .sm { padding: 6px 12px; font-size: 14px; }
+  .filebtn input { display: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+  .col { display: grid; gap: 16px; }
+  @media (max-width: 1000px) { .grid, .start, .ledrow { grid-template-columns: 1fr !important; } }
+  .start { display: grid; grid-template-columns: repeat(3, 1fr) 1.05fr; gap: 12px; }
+  .st { border-radius: 14px; background: var(--soft); padding: 14px; border: 2px solid transparent; }
+  .st.cur { border-color: var(--orange); background: #FFF7EE; } .st.done { border-color: #9BDDBB; background: #EFFAF4; }
+  .st .n { width: 34px; height: 34px; border-radius: 10px; background: #C9C6E0; color: #fff; display: inline-grid; place-items: center; font-weight: 900; font-size: 18px; margin-right: 8px; vertical-align: middle; }
+  .st.cur .n { background: var(--orange); } .st.done .n { background: var(--green); }
+  .st b { font-size: 17px; vertical-align: middle; } .st p { margin: 8px 0 10px; font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .alt { border-radius: 14px; border: 2px dashed #C9C6E0; padding: 14px; } .alt b { font-size: 15px; } .alt .row { margin-top: 8px; }
+  .badge { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--soft); color: var(--muted); border: 2px solid #D9D6EC; }
+  .badge.ok { background: #E7F8EF; color: #1D7A4D; border-color: #9BDDBB; } .badge.warn { background: #FFF4E5; color: #7A4A0A; border-color: #F8D4AE; }
+  #status { margin: 12px 2px 0; font-weight: 800; font-size: 16px; color: var(--navy); }
+  .prog { display: none; height: 12px; border-radius: 999px; background: #E3E1F1; overflow: hidden; margin-top: 10px; } .prog div { height: 100%; width: 0; background: var(--violet); transition: width .15s; }
+  .note { font-size: 14px; color: var(--muted); line-height: 1.45; }
+  select, input[type=number], input[type=text] { font: 700 15px Inter; padding: 6px 8px; border-radius: 9px; border: 2px solid #D9D6EC; background: #fff; }
+  input[type=number] { width: 76px; }
+  /* camera */
+  .cam { position: relative; background: #12102B; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; display: grid; place-items: center; }
+  .cam video, .cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cam.mirror video, .cam.mirror canvas { transform: scaleX(-1); }
+  .cam .empty { color: #A9A6D6; font-weight: 700; text-align: center; padding: 24px; line-height: 1.5; position: relative; z-index: 1; }
+  .cam .tagl { position: absolute; left: 10px; top: 10px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+  .cam .tagr { position: absolute; right: 10px; top: 10px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+  .cam .raw { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; background: rgba(255,255,255,.92); color: var(--navy); font-weight: 900; font-size: 18px; padding: 6px 16px; border-radius: 999px; display: none; }
+  .fingers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .fg { border-radius: 12px; background: var(--soft); text-align: center; padding: 8px 4px; font-size: 13px; font-weight: 800; color: var(--muted); border: 2px solid var(--line); }
+  .fg i { display: block; font-style: normal; font-size: 22px; } .fg.up { background: #ECFBF2; border-color: #9BDDBB; color: #1D7A4D; } .fg.down { background: #FDF0F0; border-color: #F5B5B7; color: #8A1F23; }
+  .stab { height: 14px; border-radius: 999px; background: #E3E1F1; overflow: hidden; margin: 6px 0 2px; } .stab div { height: 100%; width: 0; background: var(--violet); transition: width .08s; }
+  /* LEDs */
+  .ledrow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .led { border-radius: 18px; padding: 16px; text-align: center; background: var(--soft); border: 2px solid var(--line); }
+  .led .bulb { width: 74px; height: 74px; border-radius: 50%; margin: 0 auto 8px; background: #D2D0E2; transition: all .12s; position: relative; }
+  .led .bulb::after { content: ''; position: absolute; left: 18px; top: 14px; width: 18px; height: 14px; border-radius: 50%; background: #fff8; }
+  .led b { display: block; font-size: 18px; color: var(--navy); } .led small { color: var(--muted); font-weight: 700; }
+  .led.g.on { background: #ECFBF2; border-color: #9BDDBB; } .led.g.on .bulb { background: var(--green); box-shadow: 0 0 34px 8px #22B35E88; }
+  .led.r.on { background: #FDF0F0; border-color: #F5B5B7; } .led.r.on .bulb { background: var(--red); box-shadow: 0 0 34px 8px #E5484D88; }
+  .big { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; background: var(--soft); border: 2px solid var(--line); }
+  .big .e { font-size: 52px; line-height: 1; } .big b { font-size: 26px; color: var(--navy); display: block; } .big small { color: var(--muted); font-weight: 700; }
+  .manual button { flex: 1; justify-content: center; font-size: 16px; padding: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: var(--soft); border-radius: 12px; padding: 9px 11px; } .stat b { display: block; font-size: 22px; color: var(--navy); } .stat span { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .part { border-radius: 12px; padding: 10px; text-align: center; color: #fff; } .part b { display: block; font-size: 24px; } .part span { font-size: 12px; font-weight: 800; opacity: .9; }
+  canvas.plot { width: 100%; height: auto; background: #FCFCFF; border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; }
+  .tbl { max-height: 220px; overflow: auto; font-size: 14px; margin-top: 8px; } .tbl table { border-collapse: collapse; width: 100%; }
+  .tbl td, .tbl th { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: right; } .tbl th { position: sticky; top: 0; background: #fff; } .tbl td:first-child, .tbl th:first-child { text-align: left; }
+  .log { max-height: 150px; overflow: auto; font: 12px 'JetBrains Mono', monospace; background: #12102B; color: #B8F5C8; border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; margin-top: 8px; }
+  .log:empty::before { content: 'Messages from the Arduino appear here.'; color: #7E7AA8; }
+  .wiring img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  table.wire { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 14px; } .wire td, .wire th { border: 1px solid var(--line); padding: 6px 9px; text-align: left; } .wire th { background: var(--soft); }
+  details { border-radius: 12px; background: var(--soft); padding: 10px 14px; margin-bottom: 8px; } details[open] { background: #fff; border: 2px solid var(--line); }
+  summary { cursor: pointer; font-weight: 800; color: var(--navy); font-size: 15px; } details p, details li { margin: 8px 0 2px; font-size: 14px; color: #34314F; line-height: 1.5; }
+  .safety { background: #EEF6FF; border: 2px solid #B9D4F2; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #1E3E7A; }
+  code { font-family: 'JetBrains Mono', monospace; background: var(--soft); padding: 1px 5px; border-radius: 5px; font-size: .92em; }
+  .kbd { display: inline-block; border: 2px solid #C9C6E0; border-bottom-width: 4px; border-radius: 7px; padding: 0 6px; font: 800 12px Inter; color: var(--navy); background: #fff; }
+
+  /* from the original Gear Bench page */
+  .step { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 2px solid #f0eef9; }
   .step:first-of-type { border-top: 0; }
-  .step .n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #D5DEEA; color: #fff; display: grid; place-items: center; font-weight: 800; }
-  .step.done .n { background: #2BB673; } .step.cur .n { background: #F28C28; }
-  .step b { display: block; } .step small { color: #55657A; }
+  .step .n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #D8D5EE; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .step.done .n { background: var(--green); } .step.cur .n { background: var(--orange); }
+  .step b { display: block; } .step small { color: var(--muted); }
   .step > div { flex: 1; min-width: 0; }
-  label.f { font-weight: 700; font-size: 14px; color: #55657A; }
-  input[type=number], input[type=text], select { width: 80px; font: inherit; padding: 5px 8px; border-radius: 8px; border: 2px solid #D5DEEA; background: #fff; }
-  input[type=text] { width: 130px; } select { width: auto; }
-  input[type=range] { width: 100%; }
-  #status { margin: 10px 0 0; font-weight: 700; color: #55657A; }
-  .big { font-size: 30px; font-weight: 800; color: #16325C; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; }
-  .stat { background: #F4F7FB; border-radius: 12px; padding: 8px 10px; }
-  .stat b { display: block; font-size: 20px; color: #16325C; } .stat span { font-size: 12px; color: #55657A; font-weight: 700; }
-  canvas.plot { width: 100%; height: auto; background: #fbfcfe; border-radius: 12px; border: 1px solid #E3E9F1; margin-top: 8px; }
-  .tbl { max-height: 220px; overflow: auto; font-size: 13px; margin-top: 8px; }
-  .tbl table { border-collapse: collapse; width: 100%; }
-  .tbl td, .tbl th { border-bottom: 1px solid #E3E9F1; padding: 3px 6px; text-align: right; }
-  .tbl th { position: sticky; top: 0; background: #fff; }
-  .tbl td:first-child, .tbl th:first-child { text-align: left; }
-  .note { font-size: 14px; color: #55657A; }
+  label.f { font-weight: 700; font-size: 14px; color: var(--muted); }
+  input[type=number], input[type=text], select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 2px solid var(--line); background: #fff; }
+  button.org { background: var(--orange); } button.red { background: var(--red); }
   .sci { background: #FFF6EC; border: 2px solid #F8D4AE; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #6B4A22; margin-top: 10px; }
-  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #ccc; display: inline-block; }
-  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; }
-
-  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #F4F7FB; color: #55657A; border: 2px solid #D5DEEA; }
-  .badge.ok { background: #E7F8EF; color: #1D7A4D; border-color: #9BDDBB; }
-  .big2 { font-size: 40px; font-weight: 800; color: #16325C; line-height: 1.1; }
-  textarea { width: 100%; font: 13px monospace; border-radius: 8px; border: 2px solid #D5DEEA; padding: 6px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .warn { background: #FDECEC; border: 2px solid #F5B5B7; border-radius: 12px; padding: 8px 12px; font-size: 14px; color: #8A1F23; margin-top: 8px; }
-  .ok-box { background: #E7F8EF; border: 2px solid #9BDDBB; border-radius: 12px; padding: 8px 12px; font-size: 14px; color: #1D5A3D; margin-top: 8px; }
-  .log { max-height: 140px; overflow: auto; font: 12px monospace; background: #0E1A2C; color: #B8F5C8; border-radius: 10px; padding: 8px; margin-top: 8px; white-space: pre-wrap; }
-  .cm td { text-align: center !important; }
-  .log:empty { display: none; }
+  .stats .stat b { font-size: 18px; line-height: 1.25; }
+  .gearsim { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 </style>
-
 </head>
 <body>
-<header><h1>⚙️ Gear Ratio and Backlash Bench</h1><span>Project 07 · Measure speed ratios and backlash with two encoders · MIS Science + Math + ICT</span></header>
+<header><h1>⚙️ Gear Ratio and Backlash Bench</h1><span>Project 07 · Measure speed ratios and backlash with two encoders · Science + Math + ICT</span></header>
 <main>
-  <section>
-    <div class="card">
+  <section class="card">
+    <h2>▶ Start here</h2>
+    <div class="start">
+      <div class="st cur" id="i1"><span class="n">1</span><b>Install the program</b>
+        <p>Plug in the Arduino Uno and press <b>Install</b>. The website puts the encoder-logger program on the Arduino by itself – <b>no Arduino IDE</b>. Only once.</p>
+        <button id="instBtn">⚡ Install on Arduino</button>
+        <div class="prog" id="instProg"><div></div></div><div class="note" id="instTxt"></div>
+        <div class="note" style="margin-top:6px">Prefer the Arduino IDE? <a href="gear_logger.ino" download>Download gear_logger.ino</a></div></div>
+      <div class="st" id="i2"><span class="n">2</span><b>Connect</b>
+        <p>Chrome or Edge on a laptop. After Install it connects by itself; next time just press Connect. Turn a gear: the counts change.</p>
+        <div class="row"><button id="conBtn">🔌 Connect Arduino</button><span class="badge" id="serState">○ not connected</span></div>
+        <div class="row" style="margin-top:8px"><span class="badge" id="liveBadge">in — · out — counts</span></div></div>
+      <div class="st" id="i3"><span class="n">3</span><b>Gears, calibrate, record</b>
+        <p>Type the tooth counts, calibrate the counts per turn, then <b>⏺ Record</b>: turn the crank slowly, pause, reverse – several times – and press <b>■ Stop</b>. The steps are on the right.</p></div>
+      <div class="alt"><b>No Arduino or no encoders?</b>
+        <div class="row"><button class="sec sm" id="demoBtn">🎮 Demo mode</button><button class="sec sm" id="sampleBtn">📊 Sample run 1</button></div>
+        <div class="gearsim" id="demoBox" style="display:none;margin-top:8px"><label class="note"><b>Demo backlash</b> <input type="range" id="dBl" min="0" max="15" step="0.5" value="4.5" style="width:120px;vertical-align:middle"> <b id="dBlOut">4.5°</b></label><button class="sec sm" id="dRev">↺ Reverse now</button></div>
+        <p class="note" style="margin:8px 0 0">Demo mode simulates a 12 : 36 gear pair with backlash and two 2400-count encoders, turning and reversing by itself. Press ⏺ Record / ■ Stop as with real gears. Demo runs are labelled <b>demo</b>.</p></div>
+    </div>
+    <p id="status">Step 1: plug in the Arduino and press ⚡ Install on Arduino – or try 🎮 Demo mode / 📊 Sample run 1.</p>
+  </section>
+  <div class="grid">
+    <div class="col">
+    <section class="card">
       <h2>⚙️ Shaft angles</h2>
       <canvas class="plot" id="plot" width="900" height="320"></canvas>
       <div class="note">Blue = input shaft angle. Purple = output shaft angle. Orange marks = detected reversals of the input.</div>
       <h3>Output angle vs input angle</h3>
       <canvas class="plot" id="loop" width="900" height="360"></canvas>
       <div class="note">Without backlash this would be one straight line with slope = speed ratio. Backlash makes a flat step at every reversal: the input turns but the output does not move until the teeth touch again.</div>
-    </div>
-    <p id="status">Step 1: connect the Arduino, or load a sample run.</p>
-    <div class="card">
+    </section>
+    
+    <section class="card">
       <h2>📐 Speed ratio over stable intervals</h2>
       <div class="stats">
         <div class="stat"><span>Predicted ratio</span><b id="rPred">—</b></div>
@@ -89,14 +139,13 @@
       <div class="note">Each dot = ω<sub>out</sub> / ω<sub>in</sub> over one stable interval. Dashed line = tooth-count prediction. Grey dots = near-zero speed intervals (reported separately: noisy and not used).</div>
       <div class="tbl" id="revTbl"></div>
       <div class="row"><button class="sec" id="csvBtn" disabled>⬇ Run data (CSV)</button><button class="sec" id="intCsv" disabled>⬇ Intervals + reversals (CSV)</button></div>
-    </div>
-  </section>
-  <section>
-    <div class="card">
+    </section>
+  </div>
+    <div class="col">
+    <section class="card">
       <h2>🎬 Steps</h2>
-      <div class="step cur" id="s1"><span class="n">1</span><div><b>Connect the Arduino</b><small>Upload gear_logger.ino. Close the Serial Monitor.</small>
-        <div class="row" style="margin-top:6px"><button id="conBtn">🔌 Connect</button><span class="badge" id="serState">○ not connected</span></div>
-        <div class="row"><label class="filebtn sec">📂 Load CSV<input type="file" id="file" accept=".csv,.txt"></label><button class="sec sm" id="s1b">Sample run 1</button><button class="sec sm" id="s2b">Sample run 2</button></div></div></div>
+      <div class="step cur" id="s1"><span class="n">1</span><div><b>Connect (see ▶ Start here)</b><small>Install + Connect the Arduino, or press 🎮 Demo mode, or load a sample run / CSV.</small>
+        <div class="row"><label class="filebtn sec sm">📂 Load CSV<input type="file" id="file" accept=".csv,.txt"></label><button class="sec sm" id="s1b">Sample run 1</button><button class="sec sm" id="s2b">Sample run 2</button></div></div></div>
       <div class="step" id="s2"><span class="n">2</span><div><b>Gears and encoders</b><small>Count the teeth. Calibrate counts per turn with your tooth marks.</small>
         <div class="row" style="margin-top:6px"><label class="f">Input teeth</label><input type="number" id="T1" value="12" style="width:60px"><label class="f">Output teeth</label><input type="number" id="T2" value="36" style="width:60px"></div>
         <div class="row"><label class="f">Mesh</label><select id="mesh"><option value="-1">direct (shafts turn opposite ways)</option><option value="1">through an idler (same way)</option></select></div>
@@ -110,19 +159,48 @@
         <div class="row"><label class="f">Output "moved" after</label><input type="number" id="thrC" value="3" style="width:60px"><label class="f">counts</label><label class="f">reversal after</label><input type="number" id="hyst" value="3" style="width:60px"><label class="f">° of input</label></div></div></div>
       <div class="step" id="s5"><span class="n">5</span><div><b>Save the run</b><small>Repeat 3 runs; try changing the shaft alignment.</small>
         <div class="row" style="margin-top:6px"><input type="text" id="label" value="aligned"><button id="saveBtn" disabled>💾 Save run</button></div></div></div>
-    </div>
-    <div class="card">
+    </section>
+    <section class="card">
       <h2>⚖️ Runs compared</h2>
       <canvas class="plot" id="bars" width="760" height="300"></canvas>
       <div class="note" id="cmpNote">Backlash (input degrees) for each run, mean ± SD over its reversals.</div>
       <div class="tbl" id="trialTbl"></div>
       <div class="row"><button class="sec" id="sumBtn" disabled>⬇ All runs (CSV)</button><button class="sec sm" id="clrBtn">Clear</button></div>
       <div class="sci"><b>Scientific note:</b> this bench measures <b>kinematics and backlash</b>, not forces. Changing the shaft alignment (centre distance) can alter the backlash reading. The smallest backlash you can detect is limited by the encoder resolution (360° ÷ counts per turn).</div>
-    </div>
-  </section>
+    </section>
+  </div>
+  </div>
+  <div class="grid">
+    <section class="card wiring">
+      <h2>🔧 Set-up and wiring</h2>
+      <img src="wiring.jpg" alt="Wiring: input encoder CLK to D2 and DT to D3; output encoder CLK to D4 and DT to D5; both encoders' plus and GND to the breadboard rails, which connect to Arduino 5V and GND; 12-tooth input gear with a crank meshing with a 36-tooth output gear, one encoder on each axle.">
+      <table class="wire"><tr><th>Part</th><th>Connect</th></tr>
+        <tr><td>⚙️ Input encoder (small gear)</td><td>CLK (A) → D2 · DT (B) → D3 · + → 5V · GND → GND</td></tr>
+        <tr><td>⚙️ Output encoder (big gear)</td><td>CLK (A) → D4 · DT (B) → D5 · + → 5V · GND → GND</td></tr>
+        <tr><td>Breadboard rails</td><td>Arduino 5V → red + rail · Arduino GND → blue − rail (so both encoders share power)</td></tr>
+        <tr><td>Shafts</td><td>Fix each encoder shaft firmly to its gear axle (tight tube or hot glue) so it does not slip.</td></tr>
+        <tr><td>USB data cable</td><td>Arduino → laptop (power + messages)</td></tr></table>
+    </section>
+    <section class="card">
+      <h2>📖 How it works · problem finder</h2>
+      <details open><summary>How the system works (Science · Math · ICT)</summary>
+        <p><b>Science:</b> meshing gears turn at speeds in the inverse ratio of their teeth: ω<sub>out</sub> / ω<sub>in</sub> = − T<sub>in</sub> / T<sub>out</sub> (minus = opposite directions). <b>Backlash</b> is the small gap between the teeth: when the input reverses, it turns a little before the teeth touch again and the output moves.</p>
+        <p><b>Math:</b> each encoder gives counts → angle = counts ÷ counts-per-turn × 360°. Over every <b>stable interval</b> the page divides the output angle change by the input angle change (the speed ratio) and compares the mean with the tooth-count prediction. At each <b>reversal</b> it measures the input angle turned before the output moves = backlash.</p>
+        <p><b>ICT:</b> the Arduino decodes both encoders (quadrature, 4 counts per pulse) thousands of times a second and sends <code>t_ms,count_in,count_out</code> every 10 ms over USB (Web Serial). <code>Z</code> sets both counts to zero.</p></details>
+      <details><summary>A count does not change when I turn a gear</summary>
+        <p>Check CLK/DT on the right pins and + / GND on the rails. Turn the encoder shaft by hand without the gear: the number in the badge must change. KY-040: 4 counts per click.</p></details>
+      <details><summary>The ratio has the wrong sign or is 3× too big</summary>
+        <p>Wrong sign: swap CLK and DT of one encoder, or change “Mesh” (an idler gear makes the shafts turn the same way). Wrong size: the counts per turn are wrong – press Calibrate and turn the input exactly 5 turns.</p></details>
+      <details><summary>The backlash is 0 or jumps a lot</summary>
+        <p>The smallest backlash you can see is one encoder step (360° ÷ counts per turn): KY-040 = 4.5°. Use optical encoders, turn slowly, and pause before each reversal. A slipping shaft coupling also gives wrong results.</p></details>
+      <details><summary>Install or Connect does not work</summary>
+        <p>Use Chrome or Edge on a laptop, close the Arduino IDE and its Serial Monitor, use a data USB cable and choose the port “USB Serial”, “Arduino Uno” or “COM…”. Install works with the Arduino Uno R3 and most Nano boards; with other boards use <code>gear_logger.ino</code>.</p></details>
+      <div class="safety">⚠️ Turn the crank by hand, slowly – keep fingers away from the meshing teeth · USB power only · no motors on this bench.</div>
+    </section>
+  </div>
 </main>
-
 <script>
+
 // ===== MIS computer-vision toolkit (shared by the Science + ICT projects) =====
 const $ = (id) => document.getElementById(id);
 const video = $('video'), view = $('view'), ctx = view ? view.getContext('2d', { willReadFrequently: true }) : null;
@@ -307,11 +385,11 @@ const PALETTE = ['#0FA3B1', '#7B5CD6', '#F28C28', '#E5484D', '#2BB673', '#16325C
 // ===== Web Serial: USB link between this page and the Arduino (Chrome / Edge only) =====
 const SER = { port: null, reader: null, writer: null, on: false, onLine: null, lastRx: 0, buf: '' };
 function serState(txt, ok) { const e = $('serState'); if (e) { e.textContent = txt; e.className = 'badge ' + (ok ? 'ok' : ''); } }
-async function serialConnect(onLine, baud = 115200) {
+async function serialConnect(onLine, baud = 115200, usePort = null) {
   if (!('serial' in navigator)) { status('⚠️ Web Serial is not available. Open the page in Chrome or Edge on a laptop (over https or GitHub Pages). You can still use the sample data or manual mode.'); return false; }
   try {
     await serialDisconnect();
-    SER.port = await navigator.serial.requestPort();
+    SER.port = usePort || await navigator.serial.requestPort();
     await SER.port.open({ baudRate: baud });
     SER.writer = SER.port.writable.getWriter(); SER.on = true; SER.onLine = onLine; SER.buf = '';
     serState('● Arduino connected', true);
@@ -435,6 +513,177 @@ function showSaved() {
 $('sumBtn').onclick = () => downloadCSV('gears_all_runs.csv', ['run', 'label', 'measured_ratio', 'ratio_sd', 'predicted_ratio', 'ratio_error_pct', 'backlash_input_deg', 'backlash_sd_deg', 'reversals', 'stable_intervals', 'near_zero_intervals', 'source'],
   saved.map((s, i) => [i + 1, s.label, s.mR.toFixed(5), s.sdR.toFixed(5), s.P.toFixed(5), (100 * (s.mR - s.P) / Math.abs(s.P)).toFixed(3), s.bl.toFixed(3), s.sdBl.toFixed(3), s.revs.length, s.nStable, s.nSlow, s.src]));
 ['plot', 'loop', 'ratio'].forEach((k) => drawChart($(k), { series: [] })); showSaved();
+
+
+// ===== Install a program on an Arduino Uno from the browser (STK500 / Optiboot) =====
+// ===== Install a program on an Arduino Uno from the browser (STK500 / Optiboot, like the Arduino IDE) =====
+function parseHex(text) {                 // Intel HEX -> Uint8Array flash image (padded to 128-byte pages)
+  const mem = new Uint8Array(32768).fill(0xFF); let top = 0, base = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim(); if (!l.startsWith(':')) continue;
+    const n = parseInt(l.substr(1, 2), 16), a = parseInt(l.substr(3, 4), 16), t = parseInt(l.substr(7, 2), 16);
+    let sum = 0; for (let i = 1; i < l.length - 1; i += 2) sum = (sum + parseInt(l.substr(i, 2), 16)) & 0xFF;
+    if (sum !== 0) throw new Error('The program file is damaged (checksum).');
+    if (t === 0) { for (let i = 0; i < n; i++) mem[base + a + i] = parseInt(l.substr(9 + i * 2, 2), 16); top = Math.max(top, base + a + n); }
+    else if (t === 2) base = parseInt(l.substr(9, 4), 16) * 16;
+  }
+  return mem.slice(0, Math.ceil(top / 128) * 128);
+}
+// io = { write(Uint8Array), read(n, ms) -> Uint8Array | null, reset() , flush() }
+// Robust: late replies from the USB chip are drained before every command, each reply is
+// searched for its start byte, and a command that gets a bad reply is repeated (up to 4 times).
+async function stk500Flash(io, image, progress = () => {}) {
+  const INSYNC = 0x14, OK = 0x10, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const drain = async (ms = 60) => { await wait(ms); io.flush(); };
+  const readReply = async (extra, ms) => {            // skip junk until 0x14, then extra bytes + 0x10
+    const t0 = performance.now();
+    for (;;) { const left = ms - (performance.now() - t0); if (left <= 0) return null; const b = await io.read(1, left); if (!b) return null; if (b[0] === INSYNC) break; }
+    const rest = await io.read(extra + 1, Math.max(50, ms - (performance.now() - t0)));
+    if (!rest || rest[extra] !== OK) return null;
+    return rest.slice(0, extra);
+  };
+  const cmd = async (bytes, extra = 0, ms = 800) => {
+    for (let tryN = 0; tryN < 4; tryN++) {
+      await io.write(new Uint8Array(bytes)); const r = await readReply(extra, ms);
+      if (r) return r;
+      await drain(150 + tryN * 100);                  // let any late reply arrive, throw it away, try again
+    }
+    throw new Error('no reply');
+  };
+  let synced = false;
+  for (let attempt = 0; attempt < 4 && !synced; attempt++) {
+    progress(0, 'Waking the Arduino');
+    await io.reset(); await wait(50 + attempt * 100); io.flush();
+    for (let i = 0; i < 10 && !synced; i++) {
+      await io.write(new Uint8Array([0x30, 0x20])); const r = await io.read(2, 200);
+      if (r && r[0] === INSYNC && r[1] === OK) synced = true;
+    }
+  }
+  if (!synced) throw new Error('SYNC');
+  // make sure no late sync replies are left in the pipe, then confirm with one clean sync
+  await drain(250); await cmd([0x30, 0x20]); await drain(30);
+  const sig = await cmd([0x75, 0x20], 3);
+  if (sig[0] !== 0x1E || sig[1] !== 0x95 || sig[2] !== 0x0F) {
+    await drain(200); const sig2 = await cmd([0x75, 0x20], 3);   // read it a second time before giving up
+    if (sig2[0] !== 0x1E || sig2[1] !== 0x95 || sig2[2] !== 0x0F) throw new Error('SIGNATURE ' + [...sig2].map((b) => b.toString(16)).join(' '));
+  }
+  const pages = image.length / 128;
+  for (let p = 0; p < pages; p++) {           // write
+    const w = p * 64; await cmd([0x55, w & 0xFF, w >> 8, 0x20]);
+    await cmd([0x64, 0x00, 0x80, 0x46, ...image.subarray(p * 128, p * 128 + 128), 0x20], 0, 1500);
+    progress((p + 1) / pages * 0.75, 'Writing');
+  }
+  for (let p = 0; p < pages; p++) {           // read back and check
+    const w = p * 64; await cmd([0x55, w & 0xFF, w >> 8, 0x20]);
+    const back = await cmd([0x74, 0x00, 0x80, 0x46, 0x20], 128, 1500);
+    for (let i = 0; i < 128; i++) if (back[i] !== image[p * 128 + i]) throw new Error('VERIFY');
+    progress(0.75 + (p + 1) / pages * 0.25, 'Checking');
+  }
+  await cmd([0x51, 0x20]);                    // leave programming mode: the new program starts
+  return pages * 128;
+}
+// Web Serial transport for stk500Flash
+async function webSerialIO(port, baud) {
+  await port.open({ baudRate: baud });
+  const reader = port.readable.getReader(), writer = port.writable.getWriter();
+  let buf = [], alive = true;
+  (async () => { try { while (alive) { const { value, done } = await reader.read(); if (done) break; buf.push(...value); } } catch (e) {} })();
+  const io = {
+    write: (b) => writer.write(b),
+    read: async (n, ms) => { const t0 = performance.now(); while (buf.length < n) { if (performance.now() - t0 > ms) return null; await new Promise((r) => setTimeout(r, 4)); } const r = Uint8Array.from(buf.slice(0, n)); buf = buf.slice(n); return r; },
+    flush: () => { buf = []; },
+    reset: async () => { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); await new Promise((r) => setTimeout(r, 250)); await port.setSignals({ dataTerminalReady: true, requestToSend: true }); },
+    close: async () => { alive = false; try { await reader.cancel(); } catch (e) {} try { reader.releaseLock(); } catch (e) {} try { writer.releaseLock(); } catch (e) {} try { await port.close(); } catch (e) {} },
+  };
+  return io;
+}
+async function installOnUno(port, hexText, progress) {
+  const image = parseHex(hexText); let lastErr;
+  for (const baud of [115200, 57600, 115200]) {   // Uno = 115200 ; older Nano bootloader = 57600 ; then one more full try
+    const io = await webSerialIO(port, baud);
+    try { const n = await stk500Flash(io, image, progress); await io.close(); return n; }
+    catch (e) { lastErr = e; await io.close(); if (e.message !== 'SYNC' && e.message !== 'no reply') break; await new Promise((r) => setTimeout(r, 400)); }
+  }
+  throw lastErr;
+}
+
+
+const PROGRAM_HEX = ":100000000C94020011241FBECFEFD8E0DEBFCDBF9D\n:10001000A0E0B1E0E0E3F5E011E002C005900D9250\n:10002000A437B107D9F7A4E7B1E011E001C01D92F0\n:10003000A83AB107E1F70E941E00FFCF2F923F922E\n:100040004F925F926F927F928F929F92AF92BF92E8\n:10005000CF92DF92EF92FF920F931F93CF93DF9394\n:10006000CDB7DEB722970FB6F894DEBF0FBECDBF77\n:100070001AB88CE38BB91092800082E080938100E3\n:100080001092C50090E19093C4008093C00088E175\n:100090008093C10086E08093C200609174017091EA\n:1000A00075019FEF2FEF3FEF81E0009176011091F6\n:1000B00077016B3FAB0179070207130708F4812D25\n:1000C00081704B5F5F4F7A010F4F1F4F8030A9F453\n:1000D0000E94340181E020917401309175014091BA\n:1000E000760150917701B70126173707400751076E\n:1000F00008F0812D8170803059F789B186958695F9\n:1001000083708093780189B100E010E010937D0145\n:1001100000937C0110937B0100937A0110937F017F\n:1001200000937E011093810100938001829583707A\n:1001300080937901A8E0B1E083E27D010E9465022D\n:10014000D701FD01818111968030B9F780E091E0FF\n:100150003C0188E091E02C01780168010E943401A3\n:100160008091820190918301891709F437C0A82FEB\n:10017000BB27AC57BE4F9C9183958F7180938201B2\n:100180009A3579F09F3361F783E29201D9015D01DD\n:100190000E946502D501FD01818111968030B9F779\n:1001A000DFCF10937D0100937C0110937B010093BE\n:1001B0007A01109381010093800110937F010093D5\n:1001C0007E0183E29301D9015D010E946502D501A0\n:1001D000FD01818111968030B9F7C2CF2090740162\n:1001E000309075018091760190917701A1014E19AF\n:1001F0005F09AC014C095D0941E055230AF0412D2E\n:100200004170403009F0AACFE0907C01F0907D0170\n:10021000C0907A01D0907B01A0908001B0908101C4\n:1002200080907E0190907F01B1019A8389830E9422\n:1002300006028CE20E946502B601C7010E947502A7\n:100240008CE20E946502B401C5010E9475028AE039\n:100250000E9465029101265F3F4F89819A818F4FED\n:100260009F4F79016C017ACF89B1982F9695969519\n:10027000937020917801921709F42BC09093780124\n:10028000492F5527A22FBB27AA0FBB1FAA0FBB1FA1\n:10029000A42BB52BA45CBE4F9C91292F392F330F73\n:1002A000330BA901550F550B452F60917A017091C1\n:1002B0007B01E0917C01F0917D01620F731FE41FCF\n:1002C000F51FF0937D01E0937C0170937B016093B7\n:1002D0007A018295837090917901891709F42AC077\n:1002E00080937901282F3327A92FBB27AA0FBB1F83\n:1002F000AA0FBB1FA22BB32BA45CBE4F8C91982FCF\n:10030000990F990B9C01330F330B232F40917E01E2\n:1003100050917F016091800170918101480F591FB8\n:10032000621F731F709381016093800150937F015E\n:1003300040937E018091C000882392F48091C60092\n:1003400020918301922F93959F7130918201931791\n:1003500039F0A22FBB27AC57BE4F8C9390938301EB\n:100360008091840020918500322F2227482F552725\n:10037000422B532B8091A4019091A5015093A5018C\n:100380004093A401481B590B8091A6019091A701AD\n:10039000840F951F9093A7018093A60167E0803D8D\n:1003A000960708F432C02091740130917501409194\n:1003B000760150917701F901EF5FFF4FDA01AF4FFE\n:1003C000BF4FF0937501E0937401B0937701A09350\n:1003D0007601FC01E05DF740F093A701E093A601F0\n:1003E000E03DF60790F0805A9F409093A7018093DC\n:1003F000A6012E5F3F4F4F4F5F4F509377014093C1\n:100400007601309375012093740108956F927F9265\n:100410008F929F92AF92BF92CF92DF92EF92FF9214\n:100420000F931F936C017B0180E090E0012D212D43\n:10043000622E880F991F880F991F9C01245B3E4FE5\n:10044000F901A080B180825B9E4FFC018080918089\n:1004500081E0EA14FB04C804D90408F0812D702E51\n:100460008170112D803089F4EA18FB08C808D9087A\n:1004700001E0EA14FB04C804D90408F4012D01705A\n:1004800013950E943401003079F7072D0930862D2D\n:1004900021F0812B8030212D29F0105D812F0E94C9\n:1004A000650221E00395802F99270A3009F0C0CF1B\n:1004B0001F910F91FF90EF90DF90CF90BF90AF9082\n:1004C0009F908F907F906F9008951F93182F809129\n:1004D000C0008072803019F40E943401F8CF10936C\n:1004E000C6000E9434011F910895EF92FF920F936E\n:1004F0001F938C017B0181E0912F99230AF4812DB8\n:100500008170803061F48DE20E94650280E090E0AD\n:100510009C012E193F09800B910B79018C01B701C9\n:10052000C8010E9406021F910F91FF90EF9008955D\n:1005300023205A45524F0A0023204D495320676516\n:1005400061722062656E6368207631207265616435\n:10055000793A20745F6D732C636F756E745F696E8A\n:100560002C636F756E745F6F75740A0000FF010075\n:10057000010000FFFF0000010001FF0000CA9A3BDC\n:1005800000E1F5058096980040420F00A08601002A\n:1005900010270000E8030000640000000A000000CB\n:0405A0000100000056\n:00000001FF\n";
+
+// ===================== added for the one-link version: Install · live badge · Demo mode =====================
+let arduinoOK = false, demo = false, demoT = null;
+const stepsStart = (done) => [1, 2, 3].forEach((k) => { const e = $('i' + k); e.className = 'st ' + (done.includes(k) ? 'done' : (k === Math.max(0, ...done) + 1 ? 'cur' : '')); });
+function onLineX(line, ts) {
+  if (line.startsWith('#')) {
+    if (/gear bench v1 ready|READY gear logger/.test(line)) { arduinoOK = true; stepsStart([1, 2]); status('✅ Arduino ready. Turn a gear: the counts change. Type the tooth counts, calibrate, then ⏺ Record.'); }
+    else if (/gesture|Touchless|recycling|RC logger|pulse bench|flame alarm|bridge/i.test(line)) status('⚠️ This Arduino has another program. Press ⚡ Install on Arduino to put the gear-logger program on it.');
+    return;
+  }
+  const p = line.split(','); if (p.length >= 3) $('liveBadge').textContent = `in ${p[1]} · out ${p[2]} counts`;
+  onLine(line, ts);
+}
+function ready() { $('recBtn').disabled = $('calBtn').disabled = false; setStep(2, STEPS); }
+async function afterConnect() {
+  if (demo) toggleDemo(false);
+  arduinoOK = false; ready(); await serialSend('?');
+  setTimeout(() => { if (SER.on && !arduinoOK && !last) status('⚠️ Connected, but no counts arrive. Press ⚡ Install on Arduino to put the gear-logger program on it.'); }, 2500);
+}
+$('conBtn').onclick = async () => { if (await serialConnect(onLineX)) { status('Connected. Waiting for the Arduino…'); afterConnect(); } };
+$('instBtn').onclick = async () => {
+  if (!('serial' in navigator)) { status('⚠️ Install needs Chrome or Edge on a laptop (Web Serial). You can still use 🎮 Demo mode or the sample runs.'); return; }
+  if (SER.on) await serialDisconnect();
+  let port; try { port = await navigator.serial.requestPort(); } catch (e) { status('No port was chosen. Press Install again and choose the Arduino.'); return; }
+  const bar = $('instProg'), txt = $('instTxt'); bar.style.display = 'block'; $('instBtn').disabled = true;
+  const prog = (f, what) => { bar.firstElementChild.style.width = Math.round(f * 100) + '%'; txt.textContent = `${what}… ${Math.round(f * 100)} %`; };
+  try {
+    status('⚡ Installing the gear-logger program on the Arduino… (keep the cable plugged in)'); prog(0, 'Starting');
+    const n = await installOnUno(port, PROGRAM_HEX, prog);
+    txt.textContent = `✅ Installed (${n} bytes).`; status('✅ Installed! Connecting…');
+    await new Promise((r) => setTimeout(r, 1500));
+    if (await serialConnect(onLineX, 115200, port)) afterConnect();
+  } catch (e) {
+    const m = e.message || '';
+    status('⚠️ ' + (m === 'SYNC' ? 'The Arduino did not answer. Close the Arduino IDE / Serial Monitor, check it is an Arduino Uno R3 or Nano, try another USB cable, then press Install again.'
+      : m.startsWith('SIGNATURE') ? 'This board is not an Arduino Uno (ATmega328P chip): use gear_logger.ino in the Arduino IDE instead.'
+      : m === 'VERIFY' ? 'The program was written but the check failed. Press Install again.'
+      : m === 'no reply' ? 'The Arduino stopped answering during the install. Unplug the USB cable, plug it back in, close any other tab or program using the Arduino, then press Install again.'
+      : /open|busy|InvalidState|NetworkError/i.test(m + e.name) ? 'The port is busy. Close the Arduino IDE Serial Monitor and other tabs using the Arduino, then try again.' : 'Install failed: ' + m));
+    txt.textContent = '❌ Not installed.';
+  } finally { $('instBtn').disabled = false; }
+};
+
+// ---------- Demo mode: a simulated 12 : 36 gear pair with backlash, two 2400-count encoders ----------
+const DEMO = { th: 0, xo: 0, z1: 0, z2: 0, dir: 1, phase: 'turn', until: 0, v: 90 };
+function demoCmd(t) { if (t.includes('Z')) { DEMO.z1 = DEMO.th; DEMO.z2 = -DEMO.xo / 3; } }
+function toggleDemo(on) {
+  demo = on; $('demoBtn').textContent = demo ? '⏹ Stop demo' : '🎮 Demo mode'; $('demoBox').style.display = demo ? '' : 'none'; clearInterval(demoT);
+  if (!demo) { status('Demo mode off.'); return; }
+  if (SER.on) serialDisconnect();
+  $('T1').value = 12; $('T2').value = 36; $('mesh').value = -1; $('cpr1').value = 2400; $('cpr2').value = 2400; $('label').value = 'demo';
+  Object.assign(DEMO, { th: 0, xo: 0, z1: 0, z2: 0, dir: 1, phase: 'turn', until: performance.now() + 3500 });
+  let lastT = performance.now();
+  demoT = setInterval(() => {
+    const now = performance.now(), dt = (now - lastT) / 1000; lastT = now;
+    if (now > DEMO.until) {                       // turn ~3.5 s, pause 0.6 s, reverse …
+      if (DEMO.phase === 'turn') { DEMO.phase = 'pause'; DEMO.until = now + 600; }
+      else { DEMO.phase = 'turn'; DEMO.dir *= -1; DEMO.v = 70 + Math.random() * 50; DEMO.until = now + 3000 + Math.random() * 1500; }
+    }
+    if (DEMO.phase === 'turn') DEMO.th += DEMO.dir * DEMO.v * (1 + 0.15 * Math.sin(now / 300)) * dt;
+    const B = +$('dBl').value;                    // backlash in input degrees: the output only follows outside this gap
+    if (DEMO.th - DEMO.xo > B / 2) DEMO.xo = DEMO.th - B / 2; else if (DEMO.th - DEMO.xo < -B / 2) DEMO.xo = DEMO.th + B / 2;
+    const out = -DEMO.xo / 3;                     // 12 / 36, direct mesh → opposite direction
+    const cIn = Math.round((DEMO.th - DEMO.z1) / 360 * 2400 + (Math.random() - .5) * .8), cOut = Math.round((out - DEMO.z2) / 360 * 2400);
+    onLineX(`${Math.round(now)},${cIn},${cOut}`, now / 1000);
+  }, 10);
+  ready(); stepsStart([1, 2]);
+  status('🎮 Demo mode: the simulated crank turns, pauses and reverses by itself. Press ⏺ Record, wait for 4–5 reversals, then ■ Stop. Results are labelled demo.');
+}
+$('demoBtn').onclick = () => toggleDemo(!demo);
+$('dBl').oninput = () => $('dBlOut').textContent = (+$('dBl').value).toFixed(1) + '°';
+$('dRev').onclick = () => { DEMO.phase = 'pause'; DEMO.until = performance.now() + 300; };
+$('sampleBtn').onclick = () => sample('sample_run1.csv');
+const _realSend = serialSend;
+serialSend = async (t) => { if (demo) { demoCmd(t); return true; } return _realSend(t); };
 
 </script>
 </body>
